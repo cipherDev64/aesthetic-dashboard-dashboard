@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS STYLES -->
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(-45deg, #232526, #414345);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #E0E0E0;
+            transition: background 1s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .tab-active {
+            background-color: rgba(13, 148, 136, 0.4);
+            color: #fff;
+        }
+
+        .todo-item { transition: all 0.3s ease; }
+
+        /* Modal Styles */
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .modal-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<!-- Main Content -->
+<div class="w-full max-w-2xl mx-auto flex flex-col gap-8">
+
+    <!-- Timers Section -->
+    <div class="glass-card p-6 relative">
+        <!-- Settings Button -->
+        <button id="settings-btn" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+        </button>
+
+        <div class="mb-6">
+            <div class="flex border-b border-gray-200/20">
+                <button data-tab="pomodoro" class="tab-btn py-2 px-4 font-medium text-gray-300 hover:bg-white/10 rounded-t-lg tab-active">Pomodoro</button>
+                <button data-tab="countdown" class="tab-btn py-2 px-4 font-medium text-gray-300 hover:bg-white/10 rounded-t-lg">Countdown</button>
+                <button data-tab="stopwatch" class="tab-btn py-2 px-4 font-medium text-gray-300 hover:bg-white/10 rounded-t-lg">Stopwatch</button>
+            </div>
+        </div>
+
+        <!-- Timer Displays -->
+        <div id="pomodoro" class="timer-content text-center">
+            <div id="pomodoro-display" class="text-8xl font-bold mb-4">25:00</div>
+            <div id="pomodoro-status" class="mb-6 text-lg text-gray-300">Time to focus!</div>
+            <div class="flex justify-center gap-4">
+                <button id="pomodoro-start" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">Start</button>
+                <button id="pomodoro-pause" class="bg-gray-600/50 hover:bg-gray-600/70 text-white font-bold py-3 px-6 rounded-lg transition-colors">Pause</button>
+                <button id="pomodoro-reset" class="bg-red-500/70 hover:bg-rose-600/80 text-white font-bold py-3 px-6 rounded-lg transition-colors">Reset</button>
+            </div>
+        </div>
+        <div id="countdown" class="timer-content text-center hidden">
+            <div id="countdown-display" class="text-8xl font-bold mb-4">10:00</div>
+            <div class="flex justify-center items-center gap-2 mb-6">
+                <input type="number" id="countdown-minutes" class="bg-white/10 p-2 rounded-lg w-24 text-center" value="10" min="0">
+                <span class="text-lg">:</span>
+                <input type="number" id="countdown-seconds" class="bg-white/10 p-2 rounded-lg w-24 text-center" value="0" min="0" max="59">
+            </div>
+            <div class="flex justify-center gap-4">
+                <button id="countdown-start" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">Start</button>
+                <button id="countdown-pause" class="bg-gray-600/50 hover:bg-gray-600/70 text-white font-bold py-3 px-6 rounded-lg transition-colors">Pause</button>
+                <button id="countdown-reset" class="bg-rose-500/70 hover:bg-rose-600/80 text-white font-bold py-3 px-6 rounded-lg transition-colors">Reset</button>
+            </div>
+        </div>
+        <div id="stopwatch" class="timer-content text-center hidden">
+            <div id="stopwatch-display" class="text-8xl font-bold mb-12">00:00:00</div>
+            <div class="flex justify-center gap-4">
+                <button id="stopwatch-start" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">Start</button>
+                <button id="stopwatch-pause" class="bg-gray-600/50 hover:bg-gray-600/70 text-white font-bold py-3 px-6 rounded-lg transition-colors">Pause</button>
+                <button id="stopwatch-reset" class="bg-rose-500/70 hover:bg-rose-600/80 text-white font-bold py-3 px-6 rounded-lg transition-colors">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- To-Do List Section -->
+    <div class="glass-card p-6 flex flex-col">
+        <h2 class="text-2xl font-bold mb-4">To-Do List</h2>
+        <div id="todo-list" class="flex-grow space-y-3 overflow-y-auto max-h-60 pr-2"></div>
+        <div class="mt-4 flex gap-2">
+            <input type="text" id="todo-input" class="flex-grow bg-white/10 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="Add a new task...">
+            <button id="add-todo-btn" class="bg-teal-500 hover:bg-teal-600 text-white font-bold p-3 rounded-lg transition-colors">Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="modal fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center opacity-0 pointer-events-none">
+    <div class="glass-card p-8 rounded-lg w-full max-w-md text-center">
+        <h2 class="text-2xl font-bold mb-6">Pomodoro Settings</h2>
+        <div class="space-y-4">
+            <div>
+                <label for="work-duration" class="block mb-2 font-medium">Work Duration (minutes)</label>
+                <input type="number" id="work-duration" class="bg-white/10 p-3 rounded-lg w-full text-center" min="1">
+            </div>
+            <div>
+                <label for="break-duration" class="block mb-2 font-medium">Break Duration (minutes)</label>
+                <input type="number" id="break-duration" class="bg-white/10 p-3 rounded-lg w-full text-center" min="1">
+            </div>
+        </div>
+        <div class="mt-8 flex gap-4">
+            <button id="save-settings" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">Save</button>
+            <button id="close-settings" class="flex-1 bg-gray-600/50 hover:bg-gray-600/70 text-white font-bold py-3 px-6 rounded-lg transition-colors">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- GLOBAL VARIABLES & HELPERS ---
+        const $ = (selector) => document.querySelector(selector);
+        const $$ = (selector) => document.querySelectorAll(selector);
+
+        // --- TAB FUNCTIONALITY ---
+        $$('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', () => {
+                $$('.tab-btn').forEach(t => t.classList.remove('tab-active'));
+                tab.classList.add('tab-active');
+                $$('.timer-content').forEach(content => content.classList.add('hidden'));
+                $(`#${tab.dataset.tab}`).classList.remove('hidden');
+            });
+        });
+
+        // --- POMODORO TIMER ---
+        const pomodoro = {
+            display: $('#pomodoro-display'),
+            status: $('#pomodoro-status'),
+            startBtn: $('#pomodoro-start'),
+            pauseBtn: $('#pomodoro-pause'),
+            resetBtn: $('#pomodoro-reset'),
+            interval: null,
+            time: 1500,
+            state: 'work',
+            isRunning: false,
+            workDuration: 1500, // Default 25 mins
+            breakDuration: 300, // Default 5 mins
+
+            init() {
+                this.loadSettings();
+                this.updateDisplay();
+                this.startBtn.addEventListener('click', () => this.start());
+                this.pauseBtn.addEventListener('click', () => this.pause());
+                this.resetBtn.addEventListener('click', () => this.reset());
+            },
+            updateDisplay() {
+                const minutes = Math.floor(this.time / 60);
+                const seconds = this.time % 60;
+                this.display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            },
+            start() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                this.interval = setInterval(() => {
+                    this.time--;
+                    this.updateDisplay();
+                    if (this.time <= 0) {
+                        this.pause();
+                        this.switchState();
+                    }
+                }, 1000);
+            },
+            pause() {
+                clearInterval(this.interval);
+                this.isRunning = false;
+            },
+            reset() {
+                this.pause();
+                this.state = 'work';
+                this.time = this.workDuration;
+                this.status.textContent = 'Time to focus!';
+                this.updateDisplay();
+            },
+            switchState() {
+                if (this.state === 'work') {
+                    this.state = 'break';
+                    this.time = this.breakDuration;
+                    this.status.textContent = 'Time for a break!';
+                } else {
+                    this.state = 'work';
+                    this.time = this.workDuration;
+                    this.status.textContent = 'Time to focus!';
+                }
+                this.updateDisplay();
+            },
+            loadSettings() {
+                const savedWork = localStorage.getItem('pomodoroWork');
+                const savedBreak = localStorage.getItem('pomodoroBreak');
+                if (savedWork) this.workDuration = parseInt(savedWork, 10) * 60;
+                if (savedBreak) this.breakDuration = parseInt(savedBreak, 10) * 60;
+                this.time = this.workDuration;
+            }
+        };
+        pomodoro.init();
+
+        // --- COUNTDOWN TIMER ---
+        const countdown = {
+            display: $('#countdown-display'),
+            minutesInput: $('#countdown-minutes'),
+            secondsInput: $('#countdown-seconds'),
+            startBtn: $('#countdown-start'),
+            pauseBtn: $('#countdown-pause'),
+            resetBtn: $('#countdown-reset'),
+            interval: null,
+            time: 600,
+            isRunning: false,
+
+            init() {
+                this.updateDisplay();
+                this.startBtn.addEventListener('click', () => this.start());
+                this.pauseBtn.addEventListener('click', () => this.pause());
+                this.resetBtn.addEventListener('click', () => this.reset());
+                this.minutesInput.addEventListener('change', () => this.setTime());
+                this.secondsInput.addEventListener('change', () => this.setTime());
+            },
+            updateDisplay() {
+                const minutes = Math.floor(this.time / 60);
+                const seconds = this.time % 60;
+                this.display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            },
+            setTime() {
+                const minutes = parseInt(this.minutesInput.value) || 0;
+                const seconds = parseInt(this.secondsInput.value) || 0;
+                this.time = (minutes * 60) + seconds;
+                this.updateDisplay();
+            },
+            start() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                this.setTime();
+                this.interval = setInterval(() => {
+                    this.time--;
+                    this.updateDisplay();
+                    if (this.time <= 0) this.pause();
+                }, 1000);
+            },
+            pause() {
+                clearInterval(this.interval);
+                this.isRunning = false;
+            },
+            reset() {
+                this.pause();
+                this.setTime();
+            }
+        };
+        countdown.init();
+
+        // --- STOPWATCH ---
+        const stopwatch = {
+            display: $('#stopwatch-display'),
+            startBtn: $('#stopwatch-start'),
+            pauseBtn: $('#stopwatch-pause'),
+            resetBtn: $('#stopwatch-reset'),
+            interval: null,
+            time: 0,
+            isRunning: false,
+
+            init() {
+                this.startBtn.addEventListener('click', () => this.start());
+                this.pauseBtn.addEventListener('click', () => this.pause());
+                this.resetBtn.addEventListener('click', () => this.reset());
+            },
+            updateDisplay() {
+                const hours = Math.floor(this.time / 3600);
+                const minutes = Math.floor((this.time % 3600) / 60);
+                const seconds = this.time % 60;
+                this.display.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            },
+            start() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                this.interval = setInterval(() => {
+                    this.time++;
+                    this.updateDisplay();
+                }, 1000);
+            },
+            pause() {
+                clearInterval(this.interval);
+                this.isRunning = false;
+            },
+            reset() {
+                this.pause();
+                this.time = 0;
+                this.updateDisplay();
+            }
+        };
+        stopwatch.init();
+
+        // --- TO-DO LIST ---
+        const todo = {
+            list: $('#todo-list'),
+            input: $('#todo-input'),
+            addBtn: $('#add-todo-btn'),
+            items: [],
+
+            init() {
+                this.load();
+                this.render();
+                this.addBtn.addEventListener('click', () => this.add());
+                this.input.addEventListener('keypress', e => e.key === 'Enter' && this.add());
+                this.list.addEventListener('click', e => this.handleListClick(e));
+            },
+            load() {
+                this.items = JSON.parse(localStorage.getItem('todos')) || [];
+            },
+            save() {
+                localStorage.setItem('todos', JSON.stringify(this.items));
+            },
+            render() {
+                this.list.innerHTML = '';
+                this.items.forEach((item, index) => {
+                    const todoItem = document.createElement('div');
+                    todoItem.className = `todo-item flex items-center justify-between bg-white/5 p-3 rounded-lg ${item.completed ? 'opacity-50' : ''}`;
+                    todoItem.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" data-index="${index}" class="form-checkbox h-5 w-5 rounded bg-white/20 text-teal-500 border-none focus:ring-0" ${item.completed ? 'checked' : ''}>
+                                <span class="${item.completed ? 'line-through' : ''}">${item.text}</span>
+                            </div>
+                            <button data-index="${index}" class="text-rose-400 hover:text-rose-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>`;
+                    this.list.appendChild(todoItem);
+                });
+            },
+            add() {
+                const text = this.input.value.trim();
+                if (text) {
+                    this.items.push({ text, completed: false });
+                    this.input.value = '';
+                    this.save();
+                    this.render();
+                }
+            },
+            handleListClick(e) {
+                const target = e.target;
+                if (target.type === 'checkbox') {
+                    const index = target.dataset.index;
+                    this.items[index].completed = target.checked;
+                }
+                if (target.closest('button')) {
+                    const index = target.closest('button').dataset.index;
+                    this.items.splice(index, 1);
+                }
+                this.save();
+                this.render();
+            }
+        };
+        todo.init();
+
+        // --- SETTINGS MODAL ---
+        const settings = {
+            modal: $('#settings-modal'),
+            openBtn: $('#settings-btn'),
+            closeBtn: $('#close-settings'),
+            saveBtn: $('#save-settings'),
+            workInput: $('#work-duration'),
+            breakInput: $('#break-duration'),
+
+            init() {
+                this.openBtn.addEventListener('click', () => this.open());
+                this.closeBtn.addEventListener('click', () => this.close());
+                this.saveBtn.addEventListener('click', () => this.save());
+                this.loadValues();
+            },
+            open() {
+                this.modal.classList.add('modal-active');
+            },
+            close() {
+                this.modal.classList.remove('modal-active');
+            },
+            loadValues() {
+                this.workInput.value = localStorage.getItem('pomodoroWork') || 25;
+                this.breakInput.value = localStorage.getItem('pomodoroBreak') || 5;
+            },
+            save() {
+                localStorage.setItem('pomodoroWork', this.workInput.value);
+                localStorage.setItem('pomodoroBreak', this.breakInput.value);
+                pomodoro.loadSettings();
+                pomodoro.reset();
+                this.close();
+            }
+        };
+        settings.init();
+    });
+</script>
+</body>
+</html>
